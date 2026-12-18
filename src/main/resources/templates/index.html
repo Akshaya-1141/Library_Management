@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Library Management System</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 24px; color: #222; }
+        .container { max-width: 960px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        h1 { margin-top: 0; color: #1e3a8a; }
+        .stats { display: flex; gap: 16px; margin-bottom: 20px; }
+        .stat { flex: 1; background: #eef2ff; padding: 12px 16px; border-radius: 6px; text-align: center; }
+        .stat strong { display: block; font-size: 22px; color: #1e3a8a; }
+        form.inline { display: inline; }
+        .form-row { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        input[type="text"] { padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; flex: 1; min-width: 160px; }
+        button { padding: 8px 14px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-primary { background: #2563eb; color: #fff; }
+        .btn-warn { background: #d97706; color: #fff; }
+        .btn-success { background: #16a34a; color: #fff; }
+        .btn-danger { background: #dc2626; color: #fff; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+        th { background: #f9fafb; }
+        .badge { padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+        .avail { background: #dcfce7; color: #166534; }
+        .borrowed { background: #fef3c7; color: #92400e; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Library Management System</h1>
+
+    <div class="stats">
+        <div class="stat"><strong th:text="${totalBooks}">0</strong>Total Books</div>
+        <div class="stat"><strong th:text="${availableBooks}">0</strong>Available</div>
+        <div class="stat"><strong th:text="${borrowedBooks}">0</strong>Borrowed</div>
+    </div>
+
+    <form method="get" action="/" class="form-row">
+        <input type="text" name="q" th:value="${query}" placeholder="Search by title or author..."/>
+        <button type="submit" class="btn-primary">Search</button>
+    </form>
+
+    <form method="post" action="/books" class="form-row">
+        <input type="text" name="title" placeholder="Book Title" required/>
+        <input type="text" name="author" placeholder="Author" required/>
+        <input type="text" name="isbn" placeholder="ISBN (optional)"/>
+        <button type="submit" class="btn-success">Add Book</button>
+    </form>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Author</th>
+            <th>ISBN</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="book : ${books}">
+            <td th:text="${book.id}">1</td>
+            <td th:text="${book.title}">Title</td>
+            <td th:text="${book.author}">Author</td>
+            <td th:text="${book.isbn}">ISBN</td>
+            <td>
+                <span th:if="${book.available}" class="badge avail">Available</span>
+                <span th:unless="${book.available}" class="badge borrowed">Borrowed</span>
+            </td>
+            <td>
+                <form th:if="${book.available}" th:action="@{/books/{id}/borrow(id=${book.id})}" method="post" class="inline">
+                    <button type="submit" class="btn-warn">Borrow</button>
+                </form>
+                <form th:unless="${book.available}" th:action="@{/books/{id}/return(id=${book.id})}" method="post" class="inline">
+                    <button type="submit" class="btn-success">Return</button>
+                </form>
+                <form th:action="@{/books/{id}/delete(id=${book.id})}" method="post" class="inline">
+                    <button type="submit" class="btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
